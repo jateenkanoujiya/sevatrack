@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+let hook=0,selected='',resultKey='';
+const event={id:'new-event',title:'Verified service record',start:'2026-10-01T08:00:00Z',end:'2026-10-01T09:00:00Z',hours:1,location:'Campus',category:'Service',source:'Register 1'};
+const testReact={...React,useState(initial){const index=hook++;let value=initial;if(index===2)value={key:resultKey,value:{rows:[event],page:1,pages:1,total:1}};if(index===3)value=selected;if(index===4)value={key:resultKey,value:{event,participants:[],history:[]}};return React.useState(value)}};
+const out={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/past-events.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,require:n=>n==='react'?testReact:n==='react/jsx-runtime'?require(n):{},Date,Math,Number,JSON,Map,URLSearchParams});
+const render=()=>{hook=0;return renderToStaticMarkup(React.createElement(out.default,{data:{user:{role:'STUDENT'},students:[]},request:async()=>({}),refresh:async()=>{},parseCSV:()=>[]}))};
+resultKey=JSON.stringify(['old search',1,0]);assert.doesNotMatch(render(),/Verified service record/);assert.match(render(),/Loading past events/);
+resultKey=JSON.stringify(['',1,0]);assert.match(render(),/Verified service record/);
+selected='new-event';resultKey=JSON.stringify(['previous-event',0]);assert.doesNotMatch(render(),/Verified service record/);assert.match(render(),/Loading event records/);
+resultKey=JSON.stringify(['new-event',0]);assert.match(render(),/Verified service record/);
+console.log('Past-event UI: stale search and event results stay hidden; matching results render.');
