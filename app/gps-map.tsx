@@ -9,16 +9,16 @@ export function loadMap(){
   const css=document.createElement('link'),script=document.createElement('script');
   css.rel='stylesheet';css.href='/vendor/leaflet/leaflet.css';
   script.src='/vendor/leaflet/leaflet.js';script.async=true;
-  let cssReady=false,jsReady=false;
-  const finish=()=>{if(cssReady&&jsReady){clearTimeout(timer);resolve((window as any).L)}};
-  const fail=()=>{clearTimeout(timer);css.remove();script.remove();library=null;reject(new Error('The map could not load. Please retry.'))};
+  let cssReady=false,jsReady=false,settled=false;
+  const finish=()=>{if(!settled&&cssReady&&jsReady){settled=true;clearTimeout(timer);resolve((window as any).L)}};
+  const fail=()=>{if(settled)return;settled=true;clearTimeout(timer);css.remove();script.remove();library=null;reject(new Error('The map could not load. Please retry.'))};
   const timer=setTimeout(fail,15000);
   css.onload=()=>{cssReady=true;finish()};script.onload=()=>{jsReady=true;finish()};css.onerror=script.onerror=fail;
   document.head.append(css,script);
  });return library;
 }
 export function GPSMap({eventId,kind,request,onConfirm,busy}:any){
- const [event,setEvent]=useState<any>(null),[loc,setLoc]=useState<any>(null),[gpsError,setGPSError]=useState(''),[eventError,setEventError]=useState(''),[mapError,setMapError]=useState(''),[tilesError,setTilesError]=useState(false),[attempt,setAttempt]=useState(0),[gpsAttempt,setGPSAttempt]=useState(0),[ready,setReady]=useState(false),[clock,setClock]=useState(Date.now()),[sending,setSending]=useState(false);
+ const [event,setEvent]=useState<any>(null),[loc,setLoc]=useState<any>(null),[gpsError,setGPSError]=useState(''),[eventError,setEventError]=useState(''),[mapError,setMapError]=useState(''),[tilesError,setTilesError]=useState(false),[attempt,setAttempt]=useState(0),[gpsAttempt,setGPSAttempt]=useState(0),[ready,setReady]=useState(false),[clock,setClock]=useState(()=>Date.now()),[sending,setSending]=useState(false);
  const [tracking,setTracking]=useState(false);
  const container=useRef<HTMLDivElement>(null),mapRef=useRef<any>(null);
  useEffect(()=>{let live=true;setEventError('');request('event-detail?id='+encodeURIComponent(eventId)).then((r:any)=>{if(live)setEvent(r.event)}).catch((e:any)=>{if(live)setEventError(e.message)});return()=>{live=false}},[eventId,request,attempt]);

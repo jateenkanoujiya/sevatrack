@@ -1,7 +1,7 @@
 // This parser runs only when an administrator chooses a workbook; no file is uploaded.
 export async function parseStudentWorkbook(buffer:ArrayBuffer){
  if(buffer.byteLength>2*1024*1024)throw new Error('File must be under 2 MB.');
- const module=await import('exceljs'),Excel=module.default||module,book=new Excel.Workbook();
+ const spreadsheetModule=await import('exceljs'),Excel=spreadsheetModule.default||spreadsheetModule,book=new Excel.Workbook();
  await book.xlsx.load(buffer);
  const sheet=book.getWorksheet('Students')||book.worksheets[0];
  if(!sheet)throw new Error('The workbook has no Students sheet.');

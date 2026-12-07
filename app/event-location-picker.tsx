@@ -8,7 +8,7 @@ export function EventLocationPicker({initial}: {initial:any}){
  const [point,setPoint]=useState<Point|null>(valid?{lat:initial.lat,lng:initial.lng}:null);
  const [radius,setRadius]=useState(String(initial.radius??250)),[ready,setReady]=useState(false),[error,setError]=useState(''),[tilesFailed,setTilesFailed]=useState(false),[attempt,setAttempt]=useState(0),[locating,setLocating]=useState(false);
  const container=useRef<HTMLDivElement>(null),state=useRef<any>(null),pointRef=useRef(point),alive=useRef(true);
- pointRef.current=point;
+ useEffect(()=>{pointRef.current=point},[point]);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  const choose=(p:Point)=>{if(!Number.isFinite(p.lat)||Math.abs(p.lat)>90||!Number.isFinite(p.lng))return;setPoint({lat:Number(p.lat.toFixed(7)),lng:Number((((p.lng+180)%360+360)%360-180).toFixed(7))})};
  useEffect(()=>{let active=true;let observer:ResizeObserver|undefined;setReady(false);setError('');setTilesFailed(false);

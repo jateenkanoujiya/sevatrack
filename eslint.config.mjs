@@ -12,7 +12,14 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/vendor/**",
+    "*.tmp.*",
   ]),
+  {
+    // The isolated test harnesses use CommonJS to load transpiled modules.
+    files: ["tests/**/*.cjs"],
+    rules: {"@typescript-eslint/no-require-imports": "off"},
+  },
   {
     files: ["components/ui/**/*.{ts,tsx}", "hooks/use-mobile.ts"],
     rules: {
