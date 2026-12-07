@@ -7,10 +7,10 @@ export async function parseStudentWorkbook(buffer:ArrayBuffer){
  if(!sheet)throw new Error('The workbook has no Students sheet.');
  if(sheet.actualRowCount>201||sheet.columnCount>20)throw new Error('Use at most 200 students and only the template columns.');
  const cells:string[][]=[];
- sheet.eachRow((r:any)=>{cells.push(r.values.slice(1).map((v:any)=>{
+ sheet.eachRow(r=>{cells.push(Array.from({length:sheet.columnCount},(_,index)=>{const v=r.getCell(index+1).value;
   if(v&&typeof v==='object'){
-   if(v.richText)return v.richText.map((x:any)=>x.text).join('');
-   if(v.hyperlink&&typeof v.text==='string')return v.text;
+   if('richText' in v)return v.richText.map(x=>x.text).join('');
+   if('hyperlink' in v&&typeof v.text==='string')return v.text;
    throw new Error('Use plain values, not formulas or dates. Format identifiers as Text.');
   }
   return String(v??'').trim();

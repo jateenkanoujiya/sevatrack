@@ -46,12 +46,12 @@ export function GPSMap({eventId,kind,request,onConfirm,busy}:any){
   if(!state.fitted){map.fitBounds(boundary.getBounds().extend(user.getBounds()),{padding:[30,30],maxZoom:18,animate:false});state.fitted=true}
  },[loc,ready]);
  let allowed=false,status=gpsError||(loc?'Checking location…':tracking?'Finding your live location…':'Enable location to begin');
- if(event&&loc&&!gpsError){try{attendanceGPS(loc,event,clock);allowed=true;status='You’re inside the event area'}catch(e:any){status=e.message}}
+ if(event&&loc&&!gpsError){try{attendanceGPS(loc,event,clock);allowed=true;status='You’re inside the event area'}catch(cause:unknown){const e=cause instanceof Error?cause:new Error('Unable to complete the request. Please try again.');status=e.message}}
  const fit=()=>{const s=mapRef.current;if(s)s.map.fitBounds(s.user.getLayers().length?s.boundary.getBounds().extend(s.user.getBounds()):s.boundary.getBounds(),{padding:[30,30],maxZoom:18,animate:false})};
  const submit=async()=>{if(!allowed||sending||busy)return;setSending(true);try{
   // Confirm the same fresh live reading shown on the map; the API independently validates it.
   attendanceGPS(loc,event);await onConfirm(loc);
- }catch(e:any){setGPSError(e.message)}finally{setSending(false)}};
+ }catch(cause:unknown){const e=cause instanceof Error?cause:new Error('Unable to complete the request. Please try again.');setGPSError(e.message)}finally{setSending(false)}};
  const startGPS=()=>{setGPSError('');setLoc(null);setTracking(true);setGPSAttempt(v=>v+1)};
  const metres=loc&&event?distance(loc.lat,loc.lng,event.lat,event.lng):null;
  const stage=allowed?2:tracking?1:0;

@@ -63,3 +63,19 @@ body{line-height:1.55}input,textarea{scroll-margin:80px}button:disabled{cursor:n
 .past-events input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:var(--foreground)}
 .past-events .btn,.past-events summary{min-height:44px}
 .past-events select:focus-visible,.past-events summary:focus-visible{outline:3px solid #829a37;outline-offset:3px}
+
+/* Keep refreshes stable and interactions responsive without decorative motion. */
+html{scrollbar-gutter:stable}
+.records-results{position:relative;min-width:0;min-height:240px}
+.records-refreshing{opacity:.55;transition:opacity 140ms ease}
+.records-refresh{position:absolute;top:12px;right:12px;z-index:2;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--foreground);box-shadow:0 4px 16px #00000012;font-size:13px}
+.records-results>[aria-busy=true]{min-height:340px}
+.table-wrap{overscroll-behavior-x:contain}
+.main-shell,.content,.toolbar,.toolbar>*{min-width:0}
+.table-footer{gap:12px;flex-wrap:wrap}
+.btn,.event-card,.side-link{transition:background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease,transform 140ms ease}
+.btn:active:not(:disabled){transform:translateY(1px)}
+select:focus-visible,summary:focus-visible{outline:3px solid #829a37;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.event-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #00000012}}
+@media(max-width:600px){.table-footer>.flex-row{width:100%;justify-content:space-between}.records-refresh{top:8px;right:8px}.toolbar .btn,.table-footer .btn{min-height:44px}.toolbar .search{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.btn,.event-card,.side-link,.records-refreshing{transition:none!important;transform:none!important}.records-refresh .animate-spin{animation:none!important}}

@@ -1,10 +1,10 @@
 'use client';
 import {useState} from 'react';
-import {suggestedNSSHours} from '@/lib/domain';
-const local=(value:string)=>{if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
-export function AttendanceTimeFields({record,canApprove}:{record:any;canApprove:boolean}){
+import {suggestedNSSHours,type HoursRecord} from '@/lib/domain';
+const local=(value:string|null|undefined)=>{if(!value)return '';const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+export function AttendanceTimeFields({record,canApprove}:{record:HoursRecord;canApprove:boolean}){
  const [incoming,setIncoming]=useState(local(record.effective_in)),[outgoing,setOutgoing]=useState(local(record.effective_out));
- const [hours,setHours]=useState(String(suggestedNSSHours(record)??'')),[manual,setManual]=useState(['APPROVED','PARTIAL'].includes(record.status));
+ const [hours,setHours]=useState(String(suggestedNSSHours(record)??'')),[manual,setManual]=useState(['APPROVED','PARTIAL'].includes(record.status||''));
  const [confirmZero,setConfirmZero]=useState(false);
  function changeTimes(start:string,end:string){setIncoming(start);setOutgoing(end);if(!manual){setHours(String(suggestedNSSHours({...record,status:'PENDING_REVIEW',effective_in:start,effective_out:end})??''));setConfirmZero(false)}}
  const suggestion=suggestedNSSHours({...record,status:'PENDING_REVIEW',effective_in:incoming,effective_out:outgoing});

@@ -55,7 +55,7 @@ export async function runOperationalBackup(actor:string){
      return {pathname,sha256:checksum(bytes),size:bytes.length};
     };
     const database=await write('database.enc',Buffer.from(JSON.stringify(snapshot)));
-    const evidence=snapshot.tables.find((t:any)=>t.name==='evidence'),photos=[];
+    const evidence=snapshot.tables.find((t:{name:string})=>t.name==='evidence'),photos=[];
     if(evidence){const ki=evidence.columns.indexOf('key'),mi=evidence.columns.indexOf('mime');
      if(ki<0||mi<0)throw new Error('Invalid evidence schema');
      for(const row of evidence.rows){

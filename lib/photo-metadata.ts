@@ -1,6 +1,6 @@
 import {AppError} from './errors';
-import {geo,distance} from './domain';
-export function photoMetadata(b:any,event:any){
+import {geo,distance,type EventGeofence} from './domain';
+export function photoMetadata(b:{source?:string;location?:unknown;capture?:{time?:string;app?:string;lat?:unknown;lng?:unknown}},event:EventGeofence){
  const source=b.source||'live';
  if(!['live','geotag-app'].includes(source))throw new AppError('Choose a valid photo source.');
  const submission=geo(b.location,event);

@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),ts=require('typescript'),assert=require('node:assert/strict'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
+let withRows=false;
+const testReact={...React,useState(initial){const seed=withRows&&initial&&typeof initial==='object'&&'rows' in initial?{...initial,total:1,rows:[{id:'attendance-1',student_name:'Existing volunteer',nss_id:'NSS001',event_title:'Community service',status:'REGISTERED',approved_hours:0}]}:initial;return React.useState(seed)}};
+const stub=new Proxy({}, {get:(_,name)=>({children})=>React.createElement('div',{'data-component':String(name)},children)});
+const out={};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/seva-app.tsx','utf8')+'\nexport {RecordBrowser};',{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText,{exports:out,require:n=>n==='react'?testReact:n==='react/jsx-runtime'||n==='react-dom'?require(n):stub,URLSearchParams,Date,Math,Number,JSON,console});
+const render=()=>renderToStaticMarkup(React.createElement(out.RecordBrowser,{data:{events:[],fetchedAt:'2026-12-07'},open:()=>{}}));
+const first=render();assert.match(first,/aria-label="Loading records"/);assert.doesNotMatch(first,/Existing volunteer/);
+withRows=true;const refreshing=render();assert.match(refreshing,/Existing volunteer/);assert.match(refreshing,/Updating records/);assert.match(refreshing,/inert=""/);assert.match(refreshing,/aria-busy="true"/);assert.doesNotMatch(refreshing,/aria-label="Loading records"/);
+console.log('Records refresh UI: initial skeleton, preserved rows, update status and inert stale actions passed.');
