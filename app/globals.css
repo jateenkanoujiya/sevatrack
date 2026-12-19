@@ -79,3 +79,11 @@ select:focus-visible,summary:focus-visible{outline:3px solid #829a37;outline-off
 @media(hover:hover) and (pointer:fine){.event-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #00000012}}
 @media(max-width:600px){.table-footer>.flex-row{width:100%;justify-content:space-between}.records-refresh{top:8px;right:8px}.toolbar .btn,.table-footer .btn{min-height:44px}.toolbar .search{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.btn,.event-card,.side-link,.records-refreshing{transition:none!important;transform:none!important}.records-refresh .animate-spin{animation:none!important}}
+
+/* Venue search is contained in the event form; Google's attribution stays visible. */
+.google-venue-search{width:100%;min-width:0;color-scheme:light}
+.google-venue-search gmp-place-autocomplete{display:block;width:100%;min-width:0;border-radius:10px;min-height:48px}
+.google-venue-search:focus-within{outline:3px solid #4586d6;outline-offset:3px;border-radius:10px}
+.google-event-map{color:#202124;color-scheme:light;isolation:isolate}
+.google-event-map button{font-family:Arial,sans-serif}
+.event-location-picker .event-pin-status{overflow-wrap:anywhere}
